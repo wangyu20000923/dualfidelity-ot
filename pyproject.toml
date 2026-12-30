@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dualfidelity-ot"
+version = "0.1.0"
+description = "Confounder-hardened dual-fidelity optimal transport and information-theoretic decoding for multi-subject single-cell RNA-seq"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    {name = "Yu Wang"},
+    {name = "Zhenyu Zuo"},
+    {name = "Qiaozheng Zhang"},
+    {name = "Tun Niu"},
+    {name = "Qianhong He"},
+    {name = "Wei Li", email = "13522418214@163.com"},
+]
+maintainers = [
+    {name = "Wei Li", email = "13522418214@163.com"},
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "matplotlib>=3.7",
+    "pyyaml>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/wangyu20000923/dualfidelity-ot"
+Repository = "https://github.com/wangyu20000923/dualfidelity-ot"
+Issues = "https://github.com/wangyu20000923/dualfidelity-ot/issues"
+
+[project.scripts]
+dualfidelity-ot = "dualfidelity_ot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

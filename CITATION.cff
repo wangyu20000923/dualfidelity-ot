@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use dualfidelity-ot in your research, please cite this software and the accompanying manuscript."
+title: "dualfidelity-ot: Confounder-Hardened Dual-Fidelity Optimal Transport and Information-Theoretic Decoding for Multi-Subject scRNA-seq"
+version: 0.1.0
+date-released: 2026-12-30
+license: MIT
+repository-code: "https://github.com/wangyu20000923/dualfidelity-ot"
+url: "https://github.com/wangyu20000923/dualfidelity-ot"
+authors:
+  - family-names: Wang
+    given-names: Yu
+    affiliation: "Department of Pulmonary Diseases, Fangshan Hospital, Beijing University of Chinese Medicine, Beijing, China"
+  - family-names: Zuo
+    given-names: Zhenyu
+    affiliation: "Department of Endocrinology, Dongfang Hospital, Beijing University of Chinese Medicine, Beijing, China"
+  - family-names: Zhang
+    given-names: Qiaozheng
+    affiliation: "Department of Pulmonary Diseases, Fangshan Hospital, Beijing University of Chinese Medicine, Beijing, China"
+  - family-names: Niu
+    given-names: Tun
+    affiliation: "Department of Pulmonary Diseases, Fangshan Hospital, Beijing University of Chinese Medicine, Beijing, China"
+  - family-names: He
+    given-names: Qianhong
+    affiliation: "Department of Pulmonary Diseases, Fangshan Hospital, Beijing University of Chinese Medicine, Beijing, China"
+  - family-names: Li
+    given-names: Wei
+    email: "13522418214@163.com"
+    affiliation: "Department of Pulmonary Diseases, Fangshan Hospital, Beijing University of Chinese Medicine, Beijing, China"
+preferred-citation:
+  type: article
+  title: "Methodological Guardrails for Dual-Fidelity Optimal Transport and Information-Theoretic Decoding of Airway Epithelial Signaling in Human COPD"
+  journal: "Computational Biology and Chemistry"
+  year: 2026
+  authors:
+    - family-names: Wang
+      given-names: Yu
+    - family-names: Zuo
+      given-names: Zhenyu
+    - family-names: Zhang
+      given-names: Qiaozheng
+    - family-names: Niu
+      given-names: Tun
+    - family-names: He
+      given-names: Qianhong
+    - family-names: Li
+      given-names: Wei
