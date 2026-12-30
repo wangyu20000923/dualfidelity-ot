@@ -1,2 +1,0 @@
-[console_scripts]
-dualfidelity-ot = dualfidelity_ot.cli:main
