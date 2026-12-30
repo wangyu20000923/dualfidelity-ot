@@ -73,8 +73,16 @@ def residualize_pooled_ols(
     depth_covariates: np.ndarray | None = None,
     cell_types: Sequence[str] | None = None,
     assert_orth_tol: float = 1e-9,
+    poly_degree: int = 1,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Mean-preserving pooled OLS residualization across all conditions combined."""
+    """Mean-preserving pooled OLS residualization across all conditions combined.
+
+    Preserves ONLY the pooled grand mean (NOT raw condition-group mean differences when
+    disease status correlates with library depth). Set ``poly_degree=2`` to include
+    centered quadratic and pairwise interaction depth terms.
+    """
+    if poly_degree not in (1, 2):
+        raise ValueError(f"poly_degree must be 1 or 2, got {poly_degree}")
     x = np.asarray(x, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
     n = len(x)
@@ -85,11 +93,24 @@ def residualize_pooled_ols(
         dc = np.asarray(depth_covariates, dtype=np.float64)
         if dc.ndim == 1:
             dc = dc[:, None]
+        centered = []
         for j in range(dc.shape[1]):
             col = dc[:, j] - float(np.mean(dc[:, j]))
             if float(np.std(col)) > 1e-12:
                 cols.append(col)
                 depth_cols.append(col)
+                centered.append(col)
+        if poly_degree == 2 and centered:
+            for j in range(len(centered)):
+                sq = centered[j] ** 2
+                sq = sq - float(np.mean(sq))
+                if float(np.std(sq)) > 1e-12:
+                    cols.append(sq)
+                for k in range(j + 1, len(centered)):
+                    inter = centered[j] * centered[k]
+                    inter = inter - float(np.mean(inter))
+                    if float(np.std(inter)) > 1e-12:
+                        cols.append(inter)
 
     if cell_types is not None and len(set(cell_types)) > 1:
         dummies = pd.get_dummies(pd.Series(list(cell_types)), drop_first=True, dtype=float).to_numpy()
@@ -114,6 +135,27 @@ def residualize_pooled_ols(
                 if math.isfinite(r) and abs(r) >= assert_orth_tol:
                     raise AssertionError(f"Post-OLS depth residualization orthogonality failed: |r|={abs(r):.3e}")
     return x_adj, y_adj
+
+
+def subsample_equal_cells_per_donor(
+    df: pd.DataFrame,
+    cells_per_donor: int,
+    seed: int = 42,
+    donor_col: str = "donor_id",
+) -> pd.DataFrame:
+    """Deterministically downsample every eligible donor to exact ``cells_per_donor`` cells."""
+    rng = np.random.default_rng(seed)
+    parts: List[pd.DataFrame] = []
+    for d_id in sorted(df[donor_col].astype(str).unique()):
+        sub = df.loc[df[donor_col].astype(str) == d_id]
+        if len(sub) < cells_per_donor:
+            continue
+        if len(sub) == cells_per_donor:
+            parts.append(sub)
+        else:
+            idx = rng.choice(len(sub), size=cells_per_donor, replace=False)
+            parts.append(sub.iloc[np.sort(idx)])
+    return pd.concat(parts, ignore_index=True) if parts else df.iloc[0:0].copy()
 
 
 def normalize_joint_pooled(

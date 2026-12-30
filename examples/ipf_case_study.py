@@ -349,7 +349,7 @@ def plot_fig7(df_audit: pd.DataFrame, df_met: pd.DataFrame, df_comp: pd.DataFram
     for i in range(len(strata_order)):
         for j in range(len(pws)):
             if ann[i][j]:
-                col = "white" if abs(mat[i, j]) > 0.52 * vmax else "#111111"
+                col = "white" if abs(mat[i, j]) > 0.42 * vmax else "#111111"
                 ax.text(j, i, ann[i][j], ha="center", va="center", fontsize=6.8, color=col, fontweight="bold" if "*" in ann[i][j] else "normal")
     ax.set_xticks(range(len(pws)))
     ax.set_xticklabels([pw_short[p] for p in pws], fontsize=8.4)

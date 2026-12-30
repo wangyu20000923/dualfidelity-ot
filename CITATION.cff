@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use dualfidelity-ot in your research, please cite this software and the accompanying manuscript."
 title: "dualfidelity-ot: Confounder-Hardened Dual-Fidelity Optimal Transport and Information-Theoretic Decoding for Multi-Subject scRNA-seq"
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-12-30
 license: MIT
 repository-code: "https://github.com/wangyu20000923/dualfidelity-ot"
@@ -28,7 +28,7 @@ authors:
     affiliation: "Department of Pulmonary Diseases, Fangshan Hospital, Beijing University of Chinese Medicine, Beijing, China"
 preferred-citation:
   type: article
-  title: "Methodological Guardrails for Dual-Fidelity Optimal Transport and Information-Theoretic Decoding of Airway Epithelial Signaling in Human COPD"
+  title: "Donor-aware calibration of information-theoretic and optimal-transport metrics in human airway single-cell transcriptomics"
   journal: "Computational Biology and Chemistry"
   year: 2026
   authors:

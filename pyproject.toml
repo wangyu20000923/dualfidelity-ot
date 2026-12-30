@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dualfidelity-ot"
-version = "0.1.0"
+version = "0.2.0"
 description = "Confounder-hardened dual-fidelity optimal transport and information-theoretic decoding for multi-subject single-cell RNA-seq"
 readme = "README.md"
 license = "MIT"

@@ -11,7 +11,7 @@ Confounder-hardened **dual-fidelity optimal transport and information-theoretic 
 5. **Fixed condition-independent per-donor jitter + Delete-1 Donor Jackknife KSG intervals (`prejitter_xy`, `ksg_mi_1d_prejittered`)** eliminating duplicate-cell *k*-NN bias and tie-breaking asymmetry.
 6. **Automatic exact combinatorial donor permutation (`donor_permutation_test`)** whenever `C(N, n_1) ≤ 1,000`, plus parallel Benjamini–Hochberg FDR (`bh_fdr`) and housekeeping negative-control reporting.
 
-It also ships exact pure-SciPy **REML random-intercept linear mixed-effects modeling** (`fit_reml_lmm`), **GSVA-style ECDF normal-quantile enrichment scoring** (`gsva_rank_score`), and donor pseudobulk benchmarks for direct horizontal comparison against conventional mean-based differential analyses.
+It also ships exact pure-SciPy **REML random-intercept linear mixed-effects modeling** (`fit_reml_lmm`), a lightweight **per-gene ECDF normal-quantile rank-quantile module score** (`rank_quantile_score`; *not* full kernel-density GSVA), **between-group nonlinear dependence baselines** (`spearman_abs`, `distance_correlation`, `hsic_rbf`), **quadratic pooled OLS residualization** (`poly_degree=2`), and **equal-cells-per-donor subsampling** (`subsample_equal_cells_per_donor`) for rigorous donor-aware benchmarking.
 
 ## Installation
 
@@ -101,8 +101,8 @@ See `examples/ipf_case_study.py` for an end-to-end cross-disease application com
 
 ## Citation & Repository
 
-- **Repository:** https://github.com/wangyu20000923/dualfidelity-ot (release `v0.1.0`)
-- **Manuscript:** Wang Y, Zuo Z, Zhang Q, Niu T, He Q, Li W. *Methodological Guardrails for Dual-Fidelity Optimal Transport and Information-Theoretic Decoding of Airway Epithelial Signaling in Human COPD.* Submitted to *Computational Biology and Chemistry* (2026).
+- **Repository:** https://github.com/wangyu20000923/dualfidelity-ot (release `v0.2.0`)
+- **Manuscript:** Wang Y, Zuo Z, Zhang Q, Niu T, He Q, Li W. *Donor-aware calibration of information-theoretic and optimal-transport metrics in human airway single-cell transcriptomics.* Submitted to *Computational Biology and Chemistry* (2026).
 - **Corresponding author:** Wei Li (`13522418214@163.com`), Department of Pulmonary Diseases, Fangshan Hospital, Beijing University of Chinese Medicine, Beijing, China.
 
 ## License

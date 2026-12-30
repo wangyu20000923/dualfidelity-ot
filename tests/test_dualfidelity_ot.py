@@ -10,13 +10,18 @@ from scipy.stats import ttest_ind
 
 from dualfidelity_ot import (
     check_stop_go_gates,
+    distance_correlation,
     donor_permutation_test,
     empirical_2wd_1d,
     fit_reml_lmm,
+    hsic_rbf,
     normalize_joint_pooled,
     prejitter_xy,
+    rank_quantile_score,
     residualize_pooled_ols,
     run_cohort_audit,
+    spearman_abs,
+    subsample_equal_cells_per_donor,
     validate_zero_overlap,
 )
 
@@ -108,6 +113,34 @@ class TestDualFidelityGuardrails(unittest.TestCase):
         )
         self.assertEqual(len(out["comparisons"]), 4)
         self.assertEqual(len(out["baselines"]), 6)
+
+    def test_quadratic_pooled_ols_removes_nonlinear_depth(self) -> None:
+        rng = np.random.default_rng(11)
+        z = rng.normal(0.0, 1.0, size=(300, 2))
+        x = 1.0 + 0.5 * z[:, 0] + 0.6 * (z[:, 0] ** 2) + rng.normal(0.0, 0.25, size=300)
+        y = 0.5 + 0.4 * z[:, 1] + 0.6 * (z[:, 0] ** 2) + rng.normal(0.0, 0.25, size=300)
+        xl, yl = residualize_pooled_ols(x, y, depth_covariates=z, poly_degree=1)
+        xq, yq = residualize_pooled_ols(x, y, depth_covariates=z, poly_degree=2)
+        self.assertGreater(abs(float(np.corrcoef(xl, yl)[0, 1])), 0.5)
+        self.assertLess(abs(float(np.corrcoef(xq, yq)[0, 1])), 0.15)
+        self.assertAlmostEqual(float(np.mean(xq)), float(np.mean(x)), places=10)
+
+    def test_nonlinear_baselines_detect_quadratic_and_subsample_equal(self) -> None:
+        rng = np.random.default_rng(19)
+        u = rng.normal(0.0, 1.0, size=200)
+        v_quad = u ** 2 - 1.0 + rng.normal(0.0, 0.25, size=200)
+        v_ind = rng.normal(0.0, 1.0, size=200)
+        self.assertGreater(distance_correlation(u, v_quad), distance_correlation(u, v_ind) + 0.2)
+        self.assertGreater(hsic_rbf(u, v_quad), hsic_rbf(u, v_ind) * 3.0)
+        self.assertLess(spearman_abs(u, v_quad), 0.2)
+        rq = rank_quantile_score(rng.normal(0.0, 1.0, size=(100, 4)))
+        self.assertAlmostEqual(float(np.mean(rq)), 0.0, places=2)
+        df = pd.DataFrame({
+            "donor_id": ["a"] * 50 + ["b"] * 20 + ["c"] * 5,
+            "val": np.arange(75),
+        })
+        sub = subsample_equal_cells_per_donor(df, cells_per_donor=15, seed=7)
+        self.assertEqual(sub.groupby("donor_id")["val"].count().to_dict(), {"a": 15, "b": 15})
 
 
 if __name__ == "__main__":

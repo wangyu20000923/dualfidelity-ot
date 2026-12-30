@@ -1,15 +1,21 @@
-"""Conventional baseline comparators: exact pure-SciPy REML LMM, GSVA-style scoring, and pseudobulk Welch t."""
+"""Conventional and nonlinear dependence baselines: REML LMM, rank-quantile module score,
+pseudobulk Welch t, Spearman |rho|, distance correlation (dCor), and RBF-kernel HSIC."""
 from __future__ import annotations
 
 from typing import Tuple
 
 import numpy as np
 from scipy.optimize import minimize_scalar
-from scipy.stats import norm, rankdata, t as student_t, ttest_ind
+from scipy.spatial.distance import cdist
+from scipy.stats import norm, rankdata, spearmanr, t as student_t, ttest_ind
 
 
-def gsva_rank_score(mat: np.ndarray) -> np.ndarray:
-    """GSVA-style ECDF normal-quantile enrichment score (averaged across module genes if 2D)."""
+def rank_quantile_score(mat: np.ndarray) -> np.ndarray:
+    """Empirical normal-quantile rank-quantile module score (averaged across module genes if 2D).
+
+    Note: this is a lightweight per-gene ECDF normal-quantile module score, NOT full
+    kernel-density GSVA (Hänzelmann et al., 2013).
+    """
     arr = np.asarray(mat, dtype=np.float64)
     if arr.ndim == 1:
         r = rankdata(arr, method="average")
@@ -22,6 +28,79 @@ def gsva_rank_score(mat: np.ndarray) -> np.ndarray:
         u = np.clip((r - 0.5) / n_cells, 1e-6, 1.0 - 1e-6)
         z_mat[:, j] = norm.ppf(u)
     return z_mat.mean(axis=1)
+
+
+def gsva_rank_score(mat: np.ndarray) -> np.ndarray:
+    """Backward-compatible alias for :func:`rank_quantile_score`."""
+    return rank_quantile_score(mat)
+
+
+def spearman_abs(x: np.ndarray, y: np.ndarray) -> float:
+    """Absolute Spearman rank correlation |rho_S| (monotonic dependence)."""
+    x = np.asarray(x, dtype=np.float64)
+    y = np.asarray(y, dtype=np.float64)
+    if len(x) < 3 or float(np.std(x)) < 1e-12 or float(np.std(y)) < 1e-12:
+        return 0.0
+    r = float(spearmanr(x, y).statistic)
+    return abs(r) if np.isfinite(r) else 0.0
+
+
+def _deterministic_cap(x: np.ndarray, y: np.ndarray, max_cells: int = 800, seed: int = 42) -> Tuple[np.ndarray, np.ndarray]:
+    n = len(x)
+    if max_cells <= 0 or n <= max_cells:
+        return x, y
+    rng = np.random.default_rng(seed)
+    idx = np.sort(rng.choice(n, size=max_cells, replace=False))
+    return x[idx], y[idx]
+
+
+def distance_correlation(x: np.ndarray, y: np.ndarray, max_cells: int = 800, seed: int = 42) -> float:
+    """Empirical distance correlation dCor(x, y) in [0, 1] (Székely et al., 2007)."""
+    xa, ya = _deterministic_cap(np.asarray(x, dtype=np.float64), np.asarray(y, dtype=np.float64), max_cells, seed)
+    n = len(xa)
+    if n < 4 or float(np.std(xa)) < 1e-12 or float(np.std(ya)) < 1e-12:
+        return 0.0
+    A = np.abs(xa[:, None] - xa[None, :])
+    B = np.abs(ya[:, None] - ya[None, :])
+    Ac = A - A.mean(axis=0, keepdims=True) - A.mean(axis=1, keepdims=True) + A.mean()
+    Bc = B - B.mean(axis=0, keepdims=True) - B.mean(axis=1, keepdims=True) + B.mean()
+    dcov2 = float(np.mean(Ac * Bc))
+    dvarx = float(np.mean(Ac * Ac))
+    dvary = float(np.mean(Bc * Bc))
+    denom = float(np.sqrt(max(dvarx * dvary, 0.0)))
+    if denom < 1e-18:
+        return 0.0
+    return float(np.sqrt(max(dcov2, 0.0) / denom))
+
+
+def hsic_rbf(
+    x: np.ndarray,
+    y: np.ndarray,
+    sigma_x: float | None = None,
+    sigma_y: float | None = None,
+    max_cells: int = 800,
+    seed: int = 42,
+) -> float:
+    """Biased empirical RBF-kernel HSIC(x, y) with optional pooled median-heuristic bandwidths (Gretton et al., 2005)."""
+    xa, ya = _deterministic_cap(np.asarray(x, dtype=np.float64), np.asarray(y, dtype=np.float64), max_cells, seed)
+    n = len(xa)
+    if n < 4 or float(np.std(xa)) < 1e-12 or float(np.std(ya)) < 1e-12:
+        return 0.0
+    Dx2 = (xa[:, None] - xa[None, :]) ** 2
+    Dy2 = (ya[:, None] - ya[None, :]) ** 2
+    if sigma_x is None or sigma_x <= 0:
+        tri = Dx2[np.triu_indices(n, k=1)]
+        med = float(np.median(tri[tri > 0])) if np.any(tri > 0) else 1.0
+        sigma_x = float(np.sqrt(max(med, 1e-12)))
+    if sigma_y is None or sigma_y <= 0:
+        tri = Dy2[np.triu_indices(n, k=1)]
+        med = float(np.median(tri[tri > 0])) if np.any(tri > 0) else 1.0
+        sigma_y = float(np.sqrt(max(med, 1e-12)))
+    K = np.exp(-Dx2 / (2.0 * sigma_x ** 2))
+    L = np.exp(-Dy2 / (2.0 * sigma_y ** 2))
+    Kc = K - K.mean(axis=0, keepdims=True) - K.mean(axis=1, keepdims=True) + K.mean()
+    Lc = L - L.mean(axis=0, keepdims=True) - L.mean(axis=1, keepdims=True) + L.mean()
+    return float(max(0.0, np.sum(Kc * Lc) / (n * n)))
 
 
 def fit_reml_lmm(
