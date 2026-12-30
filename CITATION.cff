@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use dualfidelity-ot in your research, please cite this software and the accompanying manuscript."
 title: "dualfidelity-ot: Confounder-Hardened Dual-Fidelity Optimal Transport and Information-Theoretic Decoding for Multi-Subject scRNA-seq"
-version: 0.2.0
+version: 0.2.1
 date-released: 2026-12-30
 license: MIT
 repository-code: "https://github.com/wangyu20000923/dualfidelity-ot"

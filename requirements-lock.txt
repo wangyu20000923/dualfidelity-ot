@@ -1,0 +1,4 @@
+dualfidelity-ot @ file:///Users/wangyu/.gemini/antigravity/brain/44cd0586-d1c0-4921-8fcb-c5d9950a1bb0/scratch/github_publish_dualfidelity_ot
+numpy==2.6.0
+pandas==3.1.2
+scipy==1.18.1

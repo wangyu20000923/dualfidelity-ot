@@ -28,7 +28,7 @@ from .guardrails import (
 )
 from .pipeline import run_cohort_audit
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = [
     "validate_zero_overlap",
     "check_stop_go_gates",
